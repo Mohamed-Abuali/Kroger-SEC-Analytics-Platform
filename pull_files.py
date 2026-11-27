@@ -7,22 +7,30 @@ from pathlib import Path
 url="https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
 zip_filename="online+retail+ii.zip" 
 extract_file='./raw'
+data_file=Path(f'{zip_filename}')
+temp_file = Path(f'{zip_filename}.part')
 file_path = Path(f"./{zip_filename}")
 raw_path = Path(f"./{extract_file}")
 
-try:
-    if file_path.is_file():
-        print("file exist")
-    else:
+
+
+
+
+if not file_path.is_file():
+    try:
+
         with requests.get(url,stream=True,timeout=30) as response:
             response.raise_for_status()
-            with open(zip_filename,"wb")as f:
+            with open(temp_file,"wb")as f:
                 for chunck in response.iter_content(chunk_size=8192):
                     f.write(chunck)
-
-    print("Dataset {zipfile} dowaloded to {extract_file}:")
-except requests.exceptions.Timeout:
-    print("Request Timeout")
+        temp_file.replace(data_file)  
+        print("File downloaded")
+    except requests.exceptions.Timeout:
+        print("Request Timeout")
+    except Exception as e:
+        temp_file.unlink(missing_ok=True)
+        print('Download failed')
 
 
 with zipfile.ZipFile(zip_filename,"r") as zipref:

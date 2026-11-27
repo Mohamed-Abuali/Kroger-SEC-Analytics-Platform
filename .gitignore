@@ -6,4 +6,9 @@ env/
 .env
 *.env
 .env.*
-!.env.example
+!.env.exampl
+
+/
+./silver
+./gold
+./raw
