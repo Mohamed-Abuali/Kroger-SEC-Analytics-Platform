@@ -1,0 +1,9 @@
+# --- Environments & Secrets (Never commit these!) ---
+.venv/
+venv/
+ENV/
+env/
+.env
+*.env
+.env.*
+!.env.example
