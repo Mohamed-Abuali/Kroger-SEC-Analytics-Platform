@@ -6,9 +6,15 @@ env/
 .env
 *.env
 .env.*
-!.env.exampl
+!.env.example
 
-/
-./silver
-./gold
-./raw
+
+bronze/
+silver/
+gold/
+
+/raw/
+raw/
+__pycache__/
+*.pyc
+*.part

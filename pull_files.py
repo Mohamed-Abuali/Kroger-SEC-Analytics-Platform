@@ -1,48 +1,62 @@
 import requests
 import zipfile
 from pathlib import Path
+import sys
+url = "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
+zip_filename = "online+retail+ii.zip"
+extract_dir = "./raw"
 
-
-
-url="https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
-zip_filename="online+retail+ii.zip" 
-extract_file='./raw'
-data_file=Path(f'{zip_filename}')
-temp_file = Path(f'{zip_filename}.part')
 file_path = Path(f"./{zip_filename}")
-raw_path = Path(f"./{extract_file}")
+temp_file = Path(f"{zip_filename}.part")
+raw_path = Path(extract_dir)
 
 
+def download_file(file_path, temp_file, url, chunk_size=8192, timeout=30):
+    if not file_path.is_file():
+        try:
+            with requests.get(url, stream=True, timeout=timeout) as response:
+                response.raise_for_status()
+                with open(temp_file, "wb") as f:
+                    for chunk in response.iter_content(chunk_size=chunk_size):
+                        f.write(chunk)
+            temp_file.replace(file_path)
+            print("File downloaded")
+            return True
+        except requests.exceptions.Timeout:
+            print("Request Timeout")
+            return False
+        except Exception as e:
+            temp_file.unlink(missing_ok=True)
+            print(f"Download failed: {e}")
+            return False
+    return True
 
 
+def extract_file(zip_path, extract_to):
+    if not zip_path.is_file():
+        print(f"Zip file does not exist: {zip_path}")
+        return
 
-if not file_path.is_file():
-    try:
+    extract_to.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path, "r") as zipref:
+        zipref.extractall(extract_to)
 
-        with requests.get(url,stream=True,timeout=30) as response:
-            response.raise_for_status()
-            with open(temp_file,"wb")as f:
-                for chunck in response.iter_content(chunk_size=8192):
-                    f.write(chunck)
-        temp_file.replace(data_file)  
-        print("File downloaded")
-    except requests.exceptions.Timeout:
-        print("Request Timeout")
-    except Exception as e:
-        temp_file.unlink(missing_ok=True)
-        print('Download failed')
+    print(f"Extracted to {extract_to}")
 
 
-with zipfile.ZipFile(zip_filename,"r") as zipref:
-    if raw_path.exists():
-        zipref.extractall(extract_file)
-    else:
-        raw_path.mkdir(parents=True, exist_ok=True)
-        zipref.extractall(extract_file)
-
-print(f"Extracted to {extract_file}")
+def delete_file(file_path):
+    if file_path.is_file():
+        file_path.unlink(missing_ok=True)
+        print(f"{file_path.name} was deleted")
 
 
-file_path.unlink(missing_ok=True)
-print(f"{zip_filename} was deleted")
+def main():
+    if not download_file(file_path, temp_file, url):
+        sys.exit(1)
+    extract_file(file_path, raw_path)
+    delete_file(file_path)
+
+
+if __name__ == "__main__":
+    main()
 
